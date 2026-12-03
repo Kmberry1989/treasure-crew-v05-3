@@ -34,6 +34,7 @@ export function renderPuzzleTab(room, seat, captainName, engineerName, task) {
           ${wheelMarkup(room.cosmetics?.equipped?.steeringWheel)}
           ${playerStationMarkup("engineer", engineerName, seat === "engineer", room.cosmetics?.equipped?.engineerSeat, room.cosmetics?.equipped?.engineerPlayer)}
         </div>
+        <section class="asset-summary"><h3>Equipped cockpit hardware</h3><p>Captain seat · Steering wheel · Engineer seat</p><div data-scene-host="cockpit-hardware" data-scene-mode="cockpit" style="height:240px;border-radius:18px;overflow:hidden;background:#8fd8ff"></div></section>
         ${assetPreviewStripMarkup(room)}
       </section>
 
