@@ -1,3 +1,4 @@
+import { assetStatusFor } from "./assets.js";
 import { state, sceneRuntime } from "./state.js";
 
 export async function ensureSceneRuntime() {
@@ -30,13 +31,20 @@ export async function syncSceneRuntime() {
 
   if (!state.room) return;
 
+  // Keep unverified or obsolete art out of the 3D stage. The IDs remain stable.
+  const manifest = state.assetManifest ? {
+    ...state.assetManifest,
+    models: Object.fromEntries(Object.entries(state.assetManifest.models || {}).map(([category, items]) => [
+      category, items.map(item => ({ ...item, src: assetStatusFor(item.src) === "ready" ? item.src : "" }))
+    ]))
+  } : null;
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || false;
   for (const host of hosts) {
     runtime.mountScene(host, host.dataset.sceneMode);
     runtime.setSceneLayout(host.dataset.sceneMode, window.innerWidth < 720 ? "compact" : "default");
     runtime.updateSceneFromRoom(state.room, {
       mode: host.dataset.sceneMode,
-      manifest: state.assetManifest,
+      manifest,
       previewCategory: host.dataset.previewCategory || null,
       previewAssetId: host.dataset.previewAssetId || null,
       previewSrc: host.dataset.previewSrc || null,
