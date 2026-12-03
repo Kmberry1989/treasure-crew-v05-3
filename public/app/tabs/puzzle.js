@@ -43,7 +43,7 @@ export function renderPuzzleTab(room, seat, captainName, engineerName, task) {
         <p>${seat ? ROLE_COPY[seat].description : "Claim a seat to receive a live puzzle assignment."}</p>
         ${directiveMarkup(room, seat)}
         ${room.treasureHunt?.active ? treasureHuntMarkup(room.treasureHunt, seat) : ""}
-        ${seat && task && room.encounter.phase === "challenge" ? taskMarkup(task, seat) : `<div class="empty-note">${escapeHtml(puzzleStatusCopy(room, seat))}</div>`}
+        ${seat && task && room.encounter.phase === "challenge" && !room.encounter[`${seat}Complete`] ? taskMarkup(task, seat) : `<div class="empty-note">${escapeHtml(puzzleStatusCopy(room, seat))}</div>`}
         ${assetSummaryMarkup(room)}
       </aside>
     </section>`;
@@ -63,6 +63,7 @@ function directiveMarkup(room, seat) {
 
 function puzzleStatusCopy(room, seat) {
   if (!seat) return "Claim Captain or Engineer to receive a role-specific puzzle.";
+  if (room.encounter.phase === "challenge" && room.encounter[`${seat}Complete`]) return "Nice work! Your station is clear. Help your partner with callouts while they finish.";
   if (room.encounter.phase === "briefing") return "The shared briefing is live. Begin the challenge when both players are ready.";
   if (room.encounter.phase === "resolution") return "Your role work is complete. Return to Voyage to confirm the next route together.";
   if (room.encounter.phase === "interlude") return "The chapter is clear. Return to Voyage and resolve the short interlude together.";
@@ -154,7 +155,7 @@ function treasureHuntMarkup(hunt, seat) {
   const cells = ["A1", "B1", "C1", "D1", "E1", "A2", "B2", "C2", "D2", "E2", "A3", "B3", "C3", "D3", "E3", "A4", "B4", "C4", "D4", "E4", "A5", "B5", "C5", "D5", "E5"];
   const guessMap = new Map(guesses.map((guess) => [guess.coordinate, guess]));
   const status = hunt.solved ? "Treasure found" : hunt.failed ? "Signal lost" : `${hunt.maxAttempts - hunt.attempts} guesses remaining`;
-  const canTap = !hunt.solved && !hunt.failed && (isEngineer || !seat);
+  const canTap = !hunt.solved && !hunt.failed && isEngineer;
   return html`<section class="treasure-panel">
     <div class="treasure-head">
       <p class="eyebrow">active treasure hunt</p>
@@ -174,7 +175,7 @@ function treasureHuntMarkup(hunt, seat) {
           const cls = guess ? (guess.correct ? "correct" : guess.hazard ? "hazard" : "miss") : "";
           return `<button class="${cls}" data-treasure-coordinate="${cell}" ${canTap ? "" : "disabled"}>${cell}</button>`;
         }).join("")}</div>
-        <p class="grid-help">${isEngineer ? "Tap the coordinate your partner calls out." : "Engineer taps the coordinate. Solo testing is allowed before a second player joins."}</p>
+        <p class="grid-help">${isEngineer ? "Tap the coordinate your partner calls out." : "Engineer taps the coordinate. Read the clue aloud to your crewmate."}</p>
       </div>
     </div>
     <div class="guess-log">${guesses.length ? guesses.slice(-4).map((guess) => `<span class="${guess.correct ? "correct" : guess.hazard ? "hazard" : "miss"}">${escapeHtml(guess.player)}: ${guess.coordinate}</span>`).join("") : `<span>No guesses yet.</span>`}</div>
