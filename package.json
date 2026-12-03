@@ -1,6 +1,6 @@
 {
   "name": "treasure-crew-v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "prestart": "npm run build:all",
     "start": "node server.js",
     "build:adventure": "node scripts/build-adventure.mjs",
-    "build:all": "npm run build:scene && npm run build:adventure"
+    "build:all": "npm run build:scene && npm run build:adventure",
+    "test": "node --test"
   },
   "dependencies": {
     "three": "^0.176.0"
