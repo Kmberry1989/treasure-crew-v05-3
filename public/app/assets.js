@@ -126,11 +126,11 @@ export function assetStatusFor(src) {
   if (!src) return "fallback";
   const key = normalizeAssetPath(src);
   if (!(key in state.assetStatus)) return "checking";
-  return state.assetStatus[key] ? "ready" : "missing";
+  return state.assetStatus[key] || "missing";
 }
 
 export function statusLabel(status) {
-  return { ready: "file ready", missing: "missing file", checking: "checking", fallback: "fallback" }[status] || status;
+  return { ready: "file ready", missing: "missing file", checking: "checking", fallback: "fallback", placeholder: "legacy placeholder", invalid: "invalid GLB" }[status] || status;
 }
 
 function collectAssetPaths() {
@@ -147,13 +147,24 @@ export async function scanAssetStatus() {
   if (state.assetScanStarted) return;
   state.assetScanStarted = true;
   const paths = collectAssetPaths();
+  try {
+    const response = await fetch("/api/assets/status", { cache: "no-store" });
+    if (response.ok) {
+      const data = await response.json();
+      if (data.ok && data.assets) {
+        state.assetStatus = Object.fromEntries(paths.map(src => [src, data.assets[src] || "missing"]));
+        rerender();
+        return;
+      }
+    }
+  } catch {}
   await Promise.all(
     paths.map(async (src) => {
       try {
         const response = await fetch(`/${src}`, { method: "HEAD", cache: "no-store" });
-        state.assetStatus[src] = response.ok;
+        state.assetStatus[src] = response.ok ? "ready" : "missing";
       } catch {
-        state.assetStatus[src] = false;
+        state.assetStatus[src] = "missing";
       }
     }),
   );
@@ -201,7 +212,7 @@ export function guessCategoryForItem(item) {
 }
 
 export function thumbnailMarkup(category, item) {
-  const thumbReady = item.thumbnail && state.assetStatus[normalizeAssetPath(item.thumbnail)];
+  const thumbReady = item.thumbnail && assetStatusFor(item.thumbnail) === "ready";
   if (thumbReady) return `<img src="${publicAssetPath(item.thumbnail)}" alt="${escapeHtml(item.name)} thumbnail" />`;
   return `<span class="fallback-asset-icon">${previewIcon(category, item.id)}</span>`;
 }
