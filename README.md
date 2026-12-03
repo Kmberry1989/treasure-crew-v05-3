@@ -1,4 +1,4 @@
-# Treasure Crew V1
+# Treasure Crew V1.1
 
 A mobile-first, exactly-2-player cooperative web adventure built around communication-first chapters, manifest-driven 3D assets, and short shared voyage interludes.
 
@@ -21,6 +21,15 @@ This version commits to one canonical implementation base:
   - harbor resupply stop
 - Canonical runtime asset IDs aligned to the shipped GLBs currently in `public/assets/models/`.
 - Hangar still supports local GLB/GLTF preview, but hosted gameplay now resolves only through the manifest-backed public assets.
+
+## V1.1 playability and production art
+
+- Puzzle progress survives normal live room updates and switching tabs. New assignments and seat changes start fresh.
+- The server rejects stale and wrong-seat completions; repeated completions cannot farm rewards.
+- Liquid sort is solvable; the Berry Cove clue matches its GPS answer.
+- The asset audit at `/api/assets/status` distinguishes missing, invalid GLB headers, and exact known v0.5.3 placeholder fingerprints. Identified legacy art is excluded from 3D scenes and thumbnails, without deleting your source files. A ready result checks file presence/header, not rig quality.
+- The puzzle tab adds a live display of equipped seats and wheel. Cargo sorting uses the existing berry, coin, gem and pearl art when available.
+- Run `npm test` for automated checks. See `CASUAL_LOOP.md` for the proposed next gameplay milestone.
 
 ## Install
 
