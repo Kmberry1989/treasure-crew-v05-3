@@ -25,7 +25,7 @@ export async function syncSceneRuntime() {
 
   const hosts = [...document.querySelectorAll("[data-scene-host]")];
   const activeModes = new Set(hosts.map((host) => host.dataset.sceneMode));
-  ["dock", "hero", "preview"].forEach((mode) => {
+  ["dock", "hero", "preview", "cockpit"].forEach((mode) => {
     if (!activeModes.has(mode)) runtime.disposeScene(mode);
   });
 
@@ -56,5 +56,5 @@ export async function syncSceneRuntime() {
 
 export function teardownScenes() {
   if (!sceneRuntime.module) return;
-  ["dock", "hero", "preview"].forEach((mode) => sceneRuntime.module.disposeScene(mode));
+  ["dock", "hero", "preview", "cockpit"].forEach((mode) => sceneRuntime.module.disposeScene(mode));
 }
