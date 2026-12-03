@@ -100,7 +100,7 @@ function largePreviewMarkup(category, item, status) {
       : "Runtime preview using the shared Three.js scene layer so hosted visuals match the live game.";
     return `<div class="large-model-preview ready animated-preview"><div class="preview-badge">${badge}</div><div class="character-scene-preview" data-scene-host="hangar-preview" data-scene-mode="preview" data-preview-category="${escapeHtml(category)}" data-preview-asset-id="${escapeHtml(item.id)}"></div><strong>${escapeHtml(item.name)}</strong><small>${copy}</small></div>`;
   }
-  return `<div class="large-model-preview fallback"><div class="fallback-turntable"><span>${previewIcon(category, item.id)}</span></div><strong>${escapeHtml(item.name || item.id)}</strong><small>${item.src ? "Model file is not present yet. Drop it into the listed path." : "This slot uses the CSS toy fallback."}</small></div>`;
+  return `<div class="large-model-preview fallback"><div class="fallback-turntable"><span>${previewIcon(category, item.id)}</span></div><strong>${escapeHtml(item.name || item.id)}</strong><small>${item.src ? `${statusLabel(status)}. Add or replace the file at the listed path.` : "This slot uses the CSS toy fallback."}</small></div>`;
 }
 
 function assetDescription(category, item, status) {
