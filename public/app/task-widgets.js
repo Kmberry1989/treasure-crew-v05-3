@@ -7,6 +7,8 @@ import {
   SIGNAL_SET,
   WORD_GRIDS,
 } from "./content.js";
+import { assetStatusFor, publicAssetPath } from "./assets.js";
+import { state } from "./state.js";
 import { escapeHtml, html, shuffle } from "./helpers.js";
 
 export function mountTask(task, role, completeTask) {
@@ -197,12 +199,19 @@ function mountBreakerBalance(mount, task, role, completeTask) {
   draw();
 }
 
+function cargoIcon(item) {
+  const src = state.assetManifest?.gui?.[item.id];
+  return src && assetStatusFor(src) === "ready"
+    ? `<img src="${escapeHtml(publicAssetPath(src))}" alt="" width="30" height="30" style="vertical-align:middle;object-fit:contain">`
+    : item.icon;
+}
+
 function mountCargoSort(mount, role, completeTask) {
   const assignments = {};
   const groups = ["fruit", "tools", "treasure"];
   const solved = () => CARGO_ITEMS.every((item) => assignments[item.id] === item.group);
   const draw = () => {
-    mount.innerHTML = html`<div class="cargo-grid">${CARGO_ITEMS.map((item) => `<div class="cargo-card"><strong>${item.icon} ${escapeHtml(item.label)}</strong><div class="cargo-choices">${groups.map((group) => `<button data-cargo="${item.id}" data-group="${group}" class="${assignments[item.id] === group ? "selected" : ""}">${group}</button>`).join("")}</div></div>`).join("")}</div>`;
+    mount.innerHTML = html`<div class="cargo-grid">${CARGO_ITEMS.map((item) => `<div class="cargo-card"><strong>${cargoIcon(item)} ${escapeHtml(item.label)}</strong><div class="cargo-choices">${groups.map((group) => `<button data-cargo="${item.id}" data-group="${group}" class="${assignments[item.id] === group ? "selected" : ""}">${group}</button>`).join("")}</div></div>`).join("")}</div>`;
     mount.querySelectorAll("[data-cargo]").forEach((button) => button.addEventListener("click", () => {
       assignments[button.dataset.cargo] = button.dataset.group;
       if (solved()) {
