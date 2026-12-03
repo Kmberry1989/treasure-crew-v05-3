@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0";
 
 export const CHAPTERS = [
   {
@@ -118,7 +118,7 @@ export const TREASURE_ROUNDS = [
     title: "Berry Cove Cache",
     target: "B4",
     hazards: ["C3", "D2"],
-    clue: "From the palm tree, sail two squares east, then one square south. Stop before the reef marker.",
+    clue: "From the palm tree, sail one square east, then one square south. Avoid the reef marker.",
     mapNote: "Palm tree starts at A3. Reef warning: C3. Whirlpool warning: D2.",
     reward: "A berry-stamped key and 18 gold coins slide into the toy treasure locker.",
   },

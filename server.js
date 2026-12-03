@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
+import { inspectAssets } from "./src/server/asset-status.js";
 import { APP_VERSION } from "./src/server/config.js";
 import { handleAction, tickRoom } from "./src/server/actions.js";
 import { makeRoom, joinExistingRoom, publicRoom } from "./src/server/state.js";
@@ -100,6 +101,7 @@ function serveStatic(req, res) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
+    if (req.method === "GET" && url.pathname === "/api/assets/status") return sendJson(res, 200, { ok: true, assets: await inspectAssets(PUBLIC_DIR) });
     if ((req.method === "GET" || req.method === "HEAD") && url.pathname === "/health") {
       if (req.method === "HEAD") {
         const payload = JSON.stringify({ ok: true, version: APP_VERSION });

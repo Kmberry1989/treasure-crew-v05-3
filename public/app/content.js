@@ -16,7 +16,7 @@ export const WORD_GRIDS = {
   ANCHOR: ["A N C H O R".split(" "), "T I D E S X".split(" "), "M A S T S Y".split(" "), "B U O Y S Z".split(" "), "C O V E S Q".split(" "), "R O P E S P".split(" ")],
 };
 
-export const LIQUID_START = [["sun", "sea", "rose", "sun"], ["sea", "rose", "mint", "mint"], ["rose", "sun", "sea", "mint"], []];
+export const LIQUID_START = [["sun", "sea", "sea", "sun"], ["sea", "rose", "rose", "sea"], ["rose", "sun", "sun", "rose"], []];
 export const MATCHING_ICONS = ["⚓", "🧭", "🔧", "💡"];
 export const MANUAL_SECTIONS = ["Launch Rituals", "Treasure Protocol", "Pirate Calm", "Storm Recovery", "Signal Etiquette", "Voyage Lore"];
 export const SIGNAL_SET = ["wave", "flag", "bell", "star", "sun", "anchor"];

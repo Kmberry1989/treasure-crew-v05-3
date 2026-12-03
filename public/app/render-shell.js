@@ -9,8 +9,16 @@ import { renderManualTab } from "./tabs/manual.js";
 import { teardownScenes, syncSceneRuntime } from "./scene-bridge.js";
 import { mountTask } from "./task-widgets.js";
 
+let cachedTask = null;
+
+function taskKey(room, seat, task) {
+  return room && seat && task && room.encounter.phase === "challenge" && !room.encounter[`${seat}Complete`]
+    ? `${room.code}:${state.playerId}:${seat}:${task.nonce}` : null;
+}
+
 export function render() {
   if (!state.room) {
+    cachedTask = null;
     teardownScenes();
     renderLanding();
     return;
@@ -64,6 +72,8 @@ function renderGame() {
   const chapter = room.currentChapter;
   const task = currentRoleTask(room);
   const activeTab = state.ui.activeTab;
+  const key = taskKey(room, seat, task);
+  if (cachedTask?.key !== key) cachedTask = null;
   const captainName = room.seats.captain ? room.players[room.seats.captain]?.name : "Open";
   const engineerName = room.seats.engineer ? room.players[room.seats.engineer]?.name : "Open";
 
@@ -105,7 +115,24 @@ function renderGame() {
     </main>`;
 
   bindGameEvents();
-  if (task && activeTab === "puzzle" && room.encounter.phase === "challenge" && seat) mountTask(task, seat, completeTask);
+  if (key && activeTab === "puzzle") {
+    const fresh = document.querySelector("#taskMount");
+    if (fresh && cachedTask) {
+      fresh.replaceWith(cachedTask.mount);
+    } else if (fresh) {
+      const session = { key, mount: fresh, pending: false };
+      cachedTask = session;
+      mountTask(task, seat, async (role, note) => {
+        if (cachedTask !== session || session.pending || taskKey(state.room, mySeat(), currentRoleTask(state.room)) !== key) return;
+        session.pending = true;
+        const result = await action("task:complete", { role, nonce: task.nonce, result: { note } });
+        if (!result?.ok && cachedTask === session) {
+          cachedTask = null;
+          render();
+        }
+      });
+    }
+  }
   syncSceneRuntime();
 }
 
@@ -158,6 +185,3 @@ function handleActionButton(button) {
   return action(type);
 }
 
-function completeTask(role, note) {
-  action("task:complete", { role, result: { note } });
-}

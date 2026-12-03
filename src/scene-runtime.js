@@ -222,6 +222,13 @@ function makeGroundRing(color = 0xffd85f) {
 }
 
 function basePositions(mode, layout) {
+  if (mode === "cockpit") {
+    return {
+      captainSeat: { position: [-1.65, 0, 0], rotationY: 0.2, scale: 0.9 },
+      steeringWheel: { position: [0, 0.15, 0], rotationY: 0, scale: 0.8 },
+      engineerSeat: { position: [1.65, 0, 0], rotationY: -0.2, scale: 0.9 },
+    };
+  }
   if (mode === "dock") {
     return {
       captain: { position: [-1.15, 0, 0.25], rotationY: 0.25, scale: 0.92 },
@@ -450,6 +457,15 @@ class SceneController {
       return item ? [{ slot: "preview", category: previewCategory, item, role }] : [];
     }
 
+    if (this.mode === "cockpit") {
+      return [
+        ["captainSeat", "seats", equipped.captainSeat || "seat-navy"],
+        ["steeringWheel", "steeringWheels", equipped.steeringWheel || "wheel-classic"],
+        ["engineerSeat", "seats", equipped.engineerSeat || "seat-navy"]
+      ].map(([slot, category, id]) => ({slot, category, item: (models[category] || []).find(item => item.id === id), role: "prop"}))
+        .filter(entry => entry.item?.src);
+    }
+
     const captain = (models.players || []).find((item) => item.id === (equipped.captainPlayer || "player-captain"));
     const engineer = (models.players || []).find((item) => item.id === (equipped.engineerPlayer || "sailor-rochelle"));
     const boat = (models.boats || []).find((item) => item.id === (equipped.boat || "boat-glossy-sloop"));
@@ -478,7 +494,7 @@ class SceneController {
   }
 
   async setSlot(entry, syncToken) {
-    const key = `${entry.category}:${entry.item?.id || "fallback"}`;
+    const key = `${entry.category}:${entry.item?.id || "fallback"}:${entry.item?.src || ""}`;
     const current = this.assetState.get(entry.slot);
     if (current?.key === key) {
       current.entry = entry;
@@ -486,7 +502,11 @@ class SceneController {
     }
 
     const group = this.getSlotGroup(entry.slot);
+    this.mixers.get(entry.slot)?.mixer.stopAllAction();
+    this.mixers.delete(entry.slot);
+    this.assetState.delete(entry.slot);
     clearGroup(group);
+    if (!entry.item?.src) return;
 
     const wrapper = new THREE.Group();
     wrapper.userData.entry = entry;
@@ -703,6 +723,7 @@ class SceneController {
   }
 
   dispose() {
+    this.syncToken++;
     this.resizeObserver?.disconnect();
     this.assetState.forEach((state) => clearGroup(this.getSlotGroup(state.entry.slot)));
     this.assetState.clear();

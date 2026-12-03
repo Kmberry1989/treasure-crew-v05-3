@@ -217,6 +217,9 @@ function resolveTreasureGuess(room, playerId, coordinate) {
   if (hunt.solved || hunt.failed) return { ok: true };
 
   const guess = String(coordinate || "").trim().toUpperCase();
+  if (player.seat !== "engineer") return { ok: false, error: "The Engineer operates the GPS grid." };
+  if (!/^[A-E][1-5]$/.test(guess)) return { ok: false, error: "Invalid GPS coordinate." };
+  if (hunt.guesses.some((entry) => entry.coordinate === guess)) return { ok: true };
   const correct = guess === hunt.target;
   const hazard = hunt.hazards.includes(guess);
   hunt.attempts += 1;
@@ -264,10 +267,11 @@ function clearTreasureHunt(room) {
   addLog(room, "Treasure hunt closed. Back to the voyage flow.");
 }
 
-function completeTask(room, playerId, role, result = {}) {
+function completeTask(room, playerId, role, result = {}, nonce) {
   const player = room.players[playerId];
   const task = room.tasks[role];
-  if (!player || !task) return { ok: false, error: "Task unavailable." };
+  if (!player || !task || player.seat !== role || room.encounter.phase !== "challenge" || nonce !== task.nonce) return { ok: false, error: "That assignment is no longer active for your seat." };
+  if (room.encounter[`${role}Complete`]) return { ok: true };
 
   player.score += 1;
   room.completed[role].push(task.id);
@@ -419,7 +423,7 @@ export function handleAction(room, playerId, type, payload = {}) {
   }
 
   if (type === "cosmetic:equip") return equipCosmetic(room, player, payload);
-  if (type === "task:complete") return completeTask(room, playerId, payload.role, payload.result);
+  if (type === "task:complete") return completeTask(room, playerId, payload.role, payload.result, payload.nonce);
   if (type === "treasure:start") {
     startTreasureHunt(room);
     return { ok: true };
