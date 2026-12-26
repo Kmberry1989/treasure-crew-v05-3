@@ -81,7 +81,11 @@ export function action(type, payload = {}) {
   });
 }
 
-export function leaveRoom() {
+export async function leaveRoom() {
+  const playerId = state.playerId;
+  const result = await action("room:leave");
+  if (!result?.ok || state.playerId !== playerId) return;
+  state.error = "";
   if (state.stream) state.stream.close();
   state.room = null;
   state.playerId = "";

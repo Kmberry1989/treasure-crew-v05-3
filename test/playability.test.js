@@ -102,3 +102,37 @@ test("Treasure Waters opens one cache even across repeated starts and timeout re
   assert.equal(room.treasureHunt, null);
   assert.equal(room.stats.treasure, before + 28);
 });
+
+test("explicit leave frees only the departing seat and preserves earned progress", () => {
+  const rooms = new Map();
+  const {room, playerId: captain} = makeRoom(rooms, "Host");
+  const join = name => joinExistingRoom(rooms, room.code, name).playerId;
+  const engineer = join("Guest");
+  const observer = join("Observer");
+  const leave = id => assert.ok(handleAction(room, id, "room:leave").ok);
+  leave(observer);
+  assert.deepEqual(room.seats, {captain, engineer});
+
+  handleAction(room, captain, "campaign:start");
+  handleAction(room, captain, "encounter:begin");
+  const submit = (id, role) => handleAction(room, id, "task:complete", {role, nonce: room.tasks[role].nonce});
+  assert.ok(submit(engineer, "engineer").ok);
+  leave(engineer);
+  assert.equal(room.seats.engineer, null);
+  assert.equal(room.players[engineer], undefined);
+  const replacement = join("Guest");
+  leave(engineer);
+  assert.equal(room.seats.engineer, replacement);
+  assert.ok(submit(replacement, "engineer").ok);
+  assert.equal(room.players[replacement].score, 0);
+  assert.ok(submit(captain, "captain").ok);
+  assert.equal(room.stats.treasure, 10);
+  handleAction(room, captain, "scene:acknowledge");
+  leave(captain);
+  assert.deepEqual(room.encounter.sharedConfirmedBy, []);
+  const returningHost = join("Host");
+  assert.deepEqual(room.seats, {captain: returningHost, engineer: replacement});
+  assert.equal(Object.keys(room.players).length, 2);
+  assert.equal(submit(returningHost, "captain").ok, false);
+  assert.equal(room.stats.treasure, 10);
+});

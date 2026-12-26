@@ -349,6 +349,19 @@ function acknowledgeScene(room, player) {
 
 export function handleAction(room, playerId, type, payload = {}) {
   const player = room.players[playerId];
+  if (type === "room:leave") {
+    // A retried Leave must never release the replacement player's seat.
+    if (!Object.hasOwn(room.players, playerId)) return { ok: true };
+    const seat = player.seat;
+    if (seat && room.seats[seat] === playerId) {
+      room.seats[seat] = null;
+      room.encounter.sharedConfirmedBy = room.encounter.sharedConfirmedBy.filter(role => role !== seat);
+      if (room.voyage?.selections) room.voyage.selections[seat] = null;
+    }
+    delete room.players[playerId];
+    return { ok: true };
+  }
+
   if (!["treasure:clear"].includes(type) && !player && type !== "campaign:start") return { ok: false, error: "Player not found." };
 
   if (type === "campaign:start" || type === "mission:start") {
