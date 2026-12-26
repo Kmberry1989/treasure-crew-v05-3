@@ -129,6 +129,7 @@ function beginVoyageInterlude(room) {
     rewards: room.rewardQueue.map((reward) => reward.title),
     nextChapterId: nextId,
   });
+  room.treasureHunt = null;
   room.voyage = createVoyageInterlude(room, nextId);
   room.encounter.phase = "interlude";
   room.rewardQueue = [];
@@ -356,7 +357,12 @@ export function handleAction(room, playerId, type, payload = {}) {
   }
 
   if (type === "encounter:begin") {
+    if (room.encounter.phase !== "briefing") return { ok: false, error: "Challenge already started." };
     beginEncounter(room);
+    if (currentChapter(room).challengeType === "treasure-grid" && !room.encounter.huntOpened) {
+      room.encounter.huntOpened = true;
+      startTreasureHunt(room);
+    }
     return { ok: true };
   }
 
@@ -425,11 +431,13 @@ export function handleAction(room, playerId, type, payload = {}) {
   if (type === "cosmetic:equip") return equipCosmetic(room, player, payload);
   if (type === "task:complete") return completeTask(room, playerId, payload.role, payload.result, payload.nonce);
   if (type === "treasure:start") {
+    if (!room.treasureHunt?.failed) return { ok: false, error: "No failed map to retry." };
     startTreasureHunt(room);
     return { ok: true };
   }
   if (type === "treasure:guess") return resolveTreasureGuess(room, playerId, payload.coordinate);
   if (type === "treasure:clear") {
+    if (!room.treasureHunt?.solved && !room.treasureHunt?.failed) return { ok: true };
     clearTreasureHunt(room);
     return { ok: true };
   }

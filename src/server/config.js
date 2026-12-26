@@ -120,7 +120,7 @@ export const TREASURE_ROUNDS = [
     hazards: ["C3", "D2"],
     clue: "From the palm tree, sail one square east, then one square south. Avoid the reef marker.",
     mapNote: "Palm tree starts at A3. Reef warning: C3. Whirlpool warning: D2.",
-    reward: "A berry-stamped key and 18 gold coins slide into the toy treasure locker.",
+    reward: "A berry-stamped key and 28 gold coins slide into the toy treasure locker.",
   },
   {
     id: "pearl-bank",

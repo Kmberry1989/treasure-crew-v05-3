@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { makeRoom, joinExistingRoom, startTreasureHuntState } from "../src/server/state.js";
+import { makeRoom, joinExistingRoom, setupChapter, startTreasureHuntState } from "../src/server/state.js";
 import { handleAction, tickRoom } from "../src/server/actions.js";
 import { TREASURE_ROUNDS } from "../src/server/config.js";
 import { LIQUID_START } from "../public/app/content.js";
@@ -73,4 +73,32 @@ test("asset audit reports missing and malformed GLBs without opening large asset
     await fs.writeFile(path.join(root,"assets","header.glb"),header);
     assert.deepEqual(await inspectAssets(root),{"assets/bad.glb":"invalid","assets/missing.png":"missing","assets/header.glb":"ready"});
   } finally {await fs.rm(root,{recursive:true,force:true});}
+});
+
+test("Treasure Waters opens one cache even across repeated starts and timeout retries", () => {
+  const {room, captain, engineer} = crew();
+  const begin = () => handleAction(room, captain, "encounter:begin");
+  handleAction(room, captain, "campaign:start");
+  begin();
+  assert.equal(room.treasureHunt, null);
+  setupChapter(room, "treasure-waters");
+  assert.ok(begin().ok);
+  assert.equal(room.treasureHunt.id, "berry-cove");
+  const guess = coordinate => handleAction(room, engineer, "treasure:guess", {coordinate});
+  for (const cell of ["A1", "A2", "A3"]) guess(cell);
+  assert.ok(room.treasureHunt.failed);
+  assert.ok(handleAction(room, captain, "treasure:start").ok);
+  assert.equal(room.treasureHunt.attempts, 0);
+  const before = room.stats.treasure;
+  guess("B4");
+  guess("B4");
+  assert.equal(room.stats.treasure, before + 28);
+  assert.equal(begin().ok, false);
+  handleAction(room, engineer, "treasure:clear");
+  assert.equal(handleAction(room, captain, "treasure:start").ok, false);
+  room.encounter.timerEndsAt = Date.now() - 1;
+  tickRoom(room);
+  assert.ok(begin().ok);
+  assert.equal(room.treasureHunt, null);
+  assert.equal(room.stats.treasure, before + 28);
 });

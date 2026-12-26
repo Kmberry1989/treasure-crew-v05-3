@@ -17,10 +17,13 @@ async function api(path, payload) {
   return data;
 }
 
+const reconnectMessage = "Live sync is reconnecting. Refresh or rejoin if it stays paused.";
+
 export function connectStream(code) {
   if (state.stream) state.stream.close();
   state.stream = new EventSource(`/api/events/${encodeURIComponent(code)}`);
   state.stream.onmessage = (event) => {
+    if (state.error === reconnectMessage) state.error = "";
     state.room = JSON.parse(event.data);
     state.code = state.room.code;
     localStorage.setItem("tcV1RoomCode", state.code);
@@ -28,7 +31,7 @@ export function connectStream(code) {
     rerender();
   };
   state.stream.onerror = () => {
-    state.error = "Live sync is reconnecting. Refresh or rejoin if it stays paused.";
+    state.error = reconnectMessage;
     rerender();
   };
 }

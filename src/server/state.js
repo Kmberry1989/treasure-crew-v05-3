@@ -243,6 +243,7 @@ export function assignEncounterTasks(room) {
 
 export function setupChapter(room, chapterId) {
   const chapter = chapterById(chapterId);
+  room.treasureHunt = null;
   room.campaign.currentChapterId = chapter.id;
   room.campaign.chapterIndex = room.campaign.chapterOrder.indexOf(chapter.id);
   room.campaign.encounterIndex = 0;
@@ -341,7 +342,8 @@ export function joinExistingRoom(rooms, code, name) {
 }
 
 export function startTreasureHuntState(room) {
-  const round = TREASURE_ROUNDS[(room.stats.manualPages + room.campaign.voyageHistory.length) % TREASURE_ROUNDS.length];
+  const visits = room.campaign.voyageHistory.filter(entry => entry.chapterId === "treasure-waters").length;
+  const round = TREASURE_ROUNDS[visits % TREASURE_ROUNDS.length];
   room.treasureHunt = {
     ...round,
     active: true,
